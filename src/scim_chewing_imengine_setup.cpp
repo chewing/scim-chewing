@@ -1056,7 +1056,7 @@ void save_config(const ConfigPointer & config)
         for (unsigned int i = 0; i < (sizeof(config_color_common) / sizeof((config_color_common)[0])); i++) {
             ColorConfigData & entry = config_color_common[i];
             if (entry.changed) {
-                entry.bg_value = config->write(String(entry.bg_key), entry.bg_value);
+                config->write(String(entry.bg_key), entry.bg_value);
             }
             entry.changed = false;
         }
