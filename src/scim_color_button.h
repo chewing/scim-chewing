@@ -23,7 +23,6 @@
 #ifndef __SCIM_COLOR_BUTTON_H__
 #define __SCIM_COLOR_BUTTON_H__
 
-
 #include <gtk/gtk.h>
 #include <scim.h>
 
@@ -31,56 +30,37 @@ using namespace scim;
 
 #define SCIM_TYPE_COLOR_BUTTON            (scim_color_button_get_type ())
 #define SCIM_COLOR_BUTTON(obj)            (G_TYPE_CHECK_INSTANCE_CAST ((obj), SCIM_TYPE_COLOR_BUTTON, ScimChewingColorButton))
-#define SCIM_COLOR_BUTTON_CLASS(klass)    (G_TYPE_CHECK_CLASS_CAST ((klass), SCIM_TYPE_COLOR_BUTTON, ScimChewingColorButtonClass))
 #define SCIM_IS_COLOR_BUTTON(obj)         (G_TYPE_CHECK_INSTANCE_TYPE ((obj), SCIM_TYPE_COLOR_BUTTON))
-#define SCIM_IS_COLOR_BUTTON_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((klass), SCIM_TYPE_COLOR_BUTTON))
-#define SCIM_COLOR_BUTTON_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), SCIM_TYPE_COLOR_BUTTON, ScimChewingColorButtonClass))
 
-
+typedef struct _ScimChewingColorButton      ScimChewingColorButton;
 typedef struct _ScimChewingColorButtonClass ScimChewingColorButtonClass;
-typedef struct _ScimChewingColorButton ScimChewingColorButton;
 
 struct _ScimChewingColorButton
 {
-  GtkDrawingArea   parent_instance;
+    GtkDrawingArea   parent_instance;
 
-  guchar          *render_buf;
-  gint             render_buf_size;
-
-  GdkPixbuf       *swap_icon;
-
-  gint             rect_width;
-  gint             rect_height;
-  gint             click_target;
-
-#if GTK_CHECK_VERSION(3, 0, 0)
-  GdkRGBA          fg_color;
-  GdkRGBA          bg_color;
-#else
-  GdkColor         fg_color;
-  GdkColor	   bg_color;
-#endif
+    cairo_surface_t *swap_icon;
+    gint             rect_width;
+    gint             rect_height;
+    GdkRGBA          fg_color;
+    GdkRGBA          bg_color;
 };
 
 struct _ScimChewingColorButtonClass
 {
-  GtkDrawingAreaClass  parent_class;
+    GtkDrawingAreaClass parent_class;
 
-  /*  signals  */
-
-  void (* color_changed) (ScimChewingColorButton  *button);
+    /*  signals  */
+    void (* color_changed) (ScimChewingColorButton *button);
 };
 
-
 GType       scim_color_button_get_type    (void) G_GNUC_CONST;
-
 GtkWidget * scim_color_button_new         (void);
-
 gboolean    scim_color_button_get_colors  (ScimChewingColorButton *button,
-					   String *fg_value,
-					   String *bg_value);
+                                           String *fg_value,
+                                           String *bg_value);
 gboolean    scim_color_button_set_colors  (ScimChewingColorButton *button,
-					   const String &fg_value,
-					   const String &bg_value);
+                                           const String &fg_value,
+                                           const String &bg_value);
 
 #endif  /*  __SCIM_COLOR_BUTTON_H__  */

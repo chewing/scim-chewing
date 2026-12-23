@@ -41,27 +41,6 @@
 
 #include <cstring>
 
-#if !GTK_CHECK_VERSION(2, 12, 0)
-#    define SCIM_TABLES_USE_GTK_TOOLTIPS
-#endif
-
-#if !GTK_CHECK_VERSION(2, 22, 0)
-#    define SCIM_TABLES_USE_GTK_DIALOG_SEPARATOR
-#endif
-
-#if GTK_CHECK_VERSION(2, 14, 0)
-#    define SCIM_TABLES_USE_GTK_DIALOG_GET_CONTENT_AREA
-#    define SCIM_TABLES_USE_GTK_DIALOG_GET_ACTION_AREA
-#endif
-
-#if GTK_CHECK_VERSION(2, 18, 0)
-#    define SCIM_TABLES_USE_GTK_WIDGET_GET_CAN_DEFAULT
-#endif
-
-#if GTK_CHECK_VERSION(3, 0, 0)
-#    define SCIM_TABLES_USE_GTK_BOX
-#    define SCIM_TABLES_USE_GTK_FILE_CHOOSER
-#endif
 
 using namespace scim;
 
@@ -179,21 +158,11 @@ static GtkWidget *__widget_auto_shift_cursor = 0;
 static GtkWidget *__widget_esc_clean_all_buffer = 0;
 static GtkWidget *__widget_space_as_selection = 0;
 static GtkWidget *__widget_kb_type = 0;
-static GtkWidget *__radio_builtin = 0;
-static GtkWidget *__radio_external = 0;
-static GtkWidget *__file_btn = 0;
-static GList *kb_type_list = 0;
 static GtkWidget *__widget_selKey_type = 0;
 static GtkWidget *__widget_selKey_num = 0;
 static GtkWidget *__widget_chieng_mode = 0;
-static GList *selKey_type_list = 0;
-static GList *selKey_num_list = 0;
-static GList *chieng_mode_list = 0;
 
 // static GtkWidget *__widget_show_candidate_comment= 0;
-#ifdef SCIM_TABLES_USE_GTK_TOOLTIPS
-static GtkTooltips *__widget_tooltips = 0;
-#endif
 
 static KeyboardConfigData __config_keyboards[] = {
     {
@@ -319,7 +288,7 @@ static ColorConfigData config_color_common[] = {
 // Declaration of internal functions.
 static void on_default_editable_changed(GtkEditable *editable, gpointer user_data);
 
-static void on_default_toggle_button_toggled(GtkToggleButton *togglebutton, gpointer user_data);
+static void on_default_toggle_button_toggled(GtkCheckButton  *togglebutton, gpointer user_data);
 
 static void on_default_key_selection_clicked(GtkButton * button, gpointer user_data);
 
@@ -338,92 +307,77 @@ static GtkWidget *create_options_page()
 {
     GtkWidget *vbox;
 
-#ifdef SCIM_TABLES_USE_GTK_BOX
-    vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-#else
-    vbox = gtk_vbox_new(FALSE, 0);
-#endif
-    gtk_widget_show(vbox);
+    vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
 
     __widget_add_phrase_forward = gtk_check_button_new_with_mnemonic(_("Add _Phrase forward"));
-    gtk_widget_show(__widget_add_phrase_forward);
-    gtk_box_pack_start(GTK_BOX(vbox), __widget_add_phrase_forward, FALSE, FALSE, 4);
-    gtk_container_set_border_width(GTK_CONTAINER(__widget_add_phrase_forward), 4);
+    gtk_box_append (GTK_BOX (vbox), __widget_add_phrase_forward);
+    gtk_widget_set_margin_top (__widget_add_phrase_forward, 4);
+    gtk_widget_set_margin_bottom (__widget_add_phrase_forward, 4);
+    gtk_widget_set_margin_start (__widget_add_phrase_forward, 4);
+    gtk_widget_set_margin_end (__widget_add_phrase_forward, 4);
 
     g_signal_connect((gpointer) __widget_add_phrase_forward, "toggled",
                      G_CALLBACK(on_default_toggle_button_toggled), &__config_add_phrase_forward);
 
     const gchar *show_add_phrase_forward_tooltip = _("Whether to add Phrase forward or not.");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
     gtk_widget_set_tooltip_text(__widget_add_phrase_forward, show_add_phrase_forward_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, __widget_add_phrase_forward, show_add_phrase_forward_tooltip, NULL);
-#endif
 
     __widget_phrase_choice_rearward = gtk_check_button_new_with_mnemonic(_("_Rearward phrase choice"));
-    gtk_widget_show(__widget_phrase_choice_rearward);
-    gtk_box_pack_start(GTK_BOX(vbox), __widget_phrase_choice_rearward, FALSE, FALSE, 4);
-    gtk_container_set_border_width(GTK_CONTAINER(__widget_phrase_choice_rearward), 4);
+    gtk_box_append (GTK_BOX (vbox), __widget_phrase_choice_rearward);
+    gtk_widget_set_margin_top (__widget_phrase_choice_rearward, 4);
+    gtk_widget_set_margin_bottom (__widget_phrase_choice_rearward, 4);
+    gtk_widget_set_margin_start (__widget_phrase_choice_rearward, 4);
+    gtk_widget_set_margin_end (__widget_phrase_choice_rearward, 4);
 
     g_signal_connect((gpointer) __widget_phrase_choice_rearward, "toggled",
                      G_CALLBACK(on_default_toggle_button_toggled), &__config_phrase_choice_rearward);
 
     const gchar *show_phrase_choice_rearward_tooltip = _("The behavior for phrase choice to be rearward or not.");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
     gtk_widget_set_tooltip_text(__widget_phrase_choice_rearward, show_phrase_choice_rearward_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, __widget_phrase_choice_rearward, show_phrase_choice_rearward_tooltip, NULL);
-#endif
 
     __widget_auto_shift_cursor = gtk_check_button_new_with_mnemonic(_("_Automatically shift cursor"));
-    gtk_widget_show(__widget_auto_shift_cursor);
-    gtk_box_pack_start(GTK_BOX(vbox), __widget_auto_shift_cursor, FALSE, FALSE, 4);
-    gtk_container_set_border_width(GTK_CONTAINER(__widget_auto_shift_cursor), 4);
+    gtk_box_append (GTK_BOX (vbox), __widget_auto_shift_cursor);
+    gtk_widget_set_margin_top (__widget_auto_shift_cursor, 4);
+    gtk_widget_set_margin_bottom (__widget_auto_shift_cursor, 4);
+    gtk_widget_set_margin_start (__widget_auto_shift_cursor, 4);
+    gtk_widget_set_margin_end (__widget_auto_shift_cursor, 4);
 
     g_signal_connect((gpointer) __widget_auto_shift_cursor, "toggled",
                      G_CALLBACK(on_default_toggle_button_toggled), &__config_auto_shift_cursor);
 
     const gchar *show_auto_shift_cursor_tooltip = ("Automatically shift cursor after selection.");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
     gtk_widget_set_tooltip_text(__widget_auto_shift_cursor, show_auto_shift_cursor_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, __widget_auto_shift_cursor, show_auto_shift_cursor_tooltip, NULL);
-#endif
 
     __widget_esc_clean_all_buffer = gtk_check_button_new_with_mnemonic(_("_Esc key to clean all buffer"));
-    gtk_widget_show(__widget_esc_clean_all_buffer);
-    gtk_box_pack_start(GTK_BOX(vbox), __widget_esc_clean_all_buffer, FALSE, FALSE, 4);
-    gtk_container_set_border_width(GTK_CONTAINER(__widget_esc_clean_all_buffer), 4);
+    gtk_box_append (GTK_BOX (vbox), __widget_esc_clean_all_buffer);
+    gtk_widget_set_margin_top (__widget_esc_clean_all_buffer, 4);
+    gtk_widget_set_margin_bottom (__widget_esc_clean_all_buffer, 4);
+    gtk_widget_set_margin_start (__widget_esc_clean_all_buffer, 4);
+    gtk_widget_set_margin_end (__widget_esc_clean_all_buffer, 4);
 
     g_signal_connect((gpointer) __widget_esc_clean_all_buffer, "toggled",
                      G_CALLBACK(on_default_toggle_button_toggled), &__config_esc_clean_all_buffer);
 
     const gchar *show_esc_clean_all_buffer_tooltip = _("Assign Esc key to clean all keyboard buffer or not.");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
     gtk_widget_set_tooltip_text(__widget_esc_clean_all_buffer, show_esc_clean_all_buffer_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, __widget_esc_clean_all_buffer, show_esc_clean_all_buffer_tooltip, NULL);
-#endif
 
     __widget_space_as_selection = gtk_check_button_new_with_mnemonic(_("_SpaceKey as selection key"));
-    gtk_widget_show(__widget_space_as_selection);
-    gtk_box_pack_start(GTK_BOX(vbox), __widget_space_as_selection, FALSE, FALSE, 4);
-    gtk_container_set_border_width(GTK_CONTAINER(__widget_space_as_selection), 4);
+    gtk_box_append (GTK_BOX (vbox), __widget_space_as_selection);
+    gtk_widget_set_margin_top (__widget_space_as_selection, 4);
+    gtk_widget_set_margin_bottom (__widget_space_as_selection, 4);
+    gtk_widget_set_margin_start (__widget_space_as_selection, 4);
+    gtk_widget_set_margin_end (__widget_space_as_selection, 4);
 
     g_signal_connect((gpointer) __widget_space_as_selection, "toggled",
                      G_CALLBACK(on_default_toggle_button_toggled), &__config_space_as_selection);
 
     const gchar *show_space_as_selection_tooltip = _("Whether SpaceKey is used as selection key or not.");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
     gtk_widget_set_tooltip_text(__widget_space_as_selection, show_space_as_selection_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, __widget_space_as_selection, show_space_as_selection_tooltip, NULL);
-#endif
 
     return vbox;
 }
@@ -505,8 +459,7 @@ static GtkWidget *create_keyboard_page()
     GtkWidget *table;
     GtkWidget *label;
 
-    table = gtk_table_new(6, 3, FALSE);
-    gtk_widget_show(table);
+    table = gtk_grid_new ();
 
     size_t i;
 
@@ -514,22 +467,31 @@ static GtkWidget *create_keyboard_page()
     for (i = 0; __config_keyboards[i].key; ++i) {
         label = gtk_label_new(NULL);
         gtk_label_set_text_with_mnemonic(GTK_LABEL(label), _(__config_keyboards[i].label));
-        gtk_widget_show(label);
-        gtk_misc_set_alignment(GTK_MISC(label), 1.0, 0.5);
-        gtk_misc_set_padding(GTK_MISC(label), 4, 0);
-        gtk_table_attach(GTK_TABLE(table), label, 0, 1, i, i + 1,
-                         (GtkAttachOptions) (GTK_FILL), (GtkAttachOptions) (GTK_FILL), 4, 4);
+        gtk_label_set_xalign (GTK_LABEL (label), 1.0);
+        gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+        gtk_widget_set_margin_start (label, 4);
+        gtk_widget_set_margin_end (label, 4);
+        gtk_grid_attach (GTK_GRID (table), label, 0, i, 1, 1);
+        gtk_widget_set_margin_start (label, 4);
+        gtk_widget_set_margin_end (label, 4);
+        gtk_widget_set_margin_top (label, 4);
+        gtk_widget_set_margin_bottom (label, 4);
 
         __config_keyboards[i].entry = gtk_entry_new();
-        gtk_widget_show(__config_keyboards[i].entry);
-        gtk_table_attach(GTK_TABLE(table), __config_keyboards[i].entry, 1, 2, i, i + 1,
-                         (GtkAttachOptions) (GTK_FILL | GTK_EXPAND), (GtkAttachOptions) (GTK_FILL), 4, 4);
+        gtk_grid_attach (GTK_GRID (table), __config_keyboards[i].entry, 1, i, 1, 1);
+        gtk_widget_set_hexpand (__config_keyboards[i].entry, TRUE);
+        gtk_widget_set_margin_start (__config_keyboards[i].entry, 4);
+        gtk_widget_set_margin_end (__config_keyboards[i].entry, 4);
+        gtk_widget_set_margin_top (__config_keyboards[i].entry, 4);
+        gtk_widget_set_margin_bottom (__config_keyboards[i].entry, 4);
         gtk_editable_set_editable(GTK_EDITABLE(__config_keyboards[i].entry), FALSE);
 
         __config_keyboards[i].button = gtk_button_new_with_label("...");
-        gtk_widget_show(__config_keyboards[i].button);
-        gtk_table_attach(GTK_TABLE(table), __config_keyboards[i].button, 2, 3, i, i + 1,
-                         (GtkAttachOptions) (GTK_FILL), (GtkAttachOptions) (GTK_FILL), 4, 4);
+        gtk_grid_attach (GTK_GRID (table), __config_keyboards[i].button, 2, i, 1, 1);
+        gtk_widget_set_margin_start (__config_keyboards[i].button, 4);
+        gtk_widget_set_margin_end (__config_keyboards[i].button, 4);
+        gtk_widget_set_margin_top (__config_keyboards[i].button, 4);
+        gtk_widget_set_margin_bottom (__config_keyboards[i].button, 4);
         gtk_label_set_mnemonic_widget(GTK_LABEL(label), __config_keyboards[i].button);
     }
 
@@ -542,206 +504,134 @@ static GtkWidget *create_keyboard_page()
     }
 
     for (i = 0; __config_keyboards[i].key; ++i) {
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
         gtk_widget_set_tooltip_text(__config_keyboards[i].entry, _(__config_keyboards[i].tooltip));
-#else
-        gtk_tooltips_set_tip(__widget_tooltips, __config_keyboards[i].entry, _(__config_keyboards[i].tooltip), NULL);
-#endif
     }
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     __widget_chieng_mode = gtk_combo_box_text_new_with_entry();
-#else
-    // Setup chieng_mode combo box
-    __widget_chieng_mode = gtk_combo_new();
-#endif
-    gtk_widget_show(__widget_chieng_mode);
 
     for (i = 0; i < (sizeof(builtin_chieng_mode) / sizeof(builtin_chieng_mode[0])); i++) {
-#if GTK_CHECK_VERSION(2, 4, 0)
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(__widget_chieng_mode),
                                        builtin_chieng_mode[i].translated_name);
-#else
-        chieng_mode_list = g_list_append(chieng_mode_list, (void *) builtin_chieng_mode[i].translated_name);
-#endif
     }
 
-#if GTK_CHECK_VERSION(2, 4, 0)
-    gtk_editable_set_editable(GTK_EDITABLE(gtk_bin_get_child(GTK_BIN(__widget_chieng_mode))), FALSE);
-#else
-    gtk_combo_set_popdown_strings(GTK_COMBO(__widget_chieng_mode), chieng_mode_list);
-    g_list_free(chieng_mode_list);
-    gtk_combo_set_use_arrows(GTK_COMBO(__widget_chieng_mode), TRUE);
-    gtk_editable_set_editable(GTK_EDITABLE(GTK_ENTRY(GTK_COMBO(__widget_chieng_mode)->entry)), FALSE);
-#endif
+    gtk_editable_set_editable(GTK_EDITABLE(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_chieng_mode))), FALSE);
     label = gtk_label_new(_("Initial trigger Chinese/English mode:"));
-    gtk_widget_show(label);
-    gtk_misc_set_alignment(GTK_MISC(label), 1.0, 0.5);
-    gtk_misc_set_padding(GTK_MISC(label), 4, 0);
-    gtk_table_attach(GTK_TABLE(table), label, 0, 1, 2, 3,
-                     (GtkAttachOptions) (GTK_FILL), (GtkAttachOptions) (GTK_FILL), 4, 4);
-    gtk_table_attach(GTK_TABLE(table), __widget_chieng_mode, 1, 2, 2, 3,
-                     (GtkAttachOptions) (GTK_FILL | GTK_EXPAND), (GtkAttachOptions) (GTK_FILL), 4, 4);
+    gtk_label_set_xalign (GTK_LABEL (label), 1.0);
+    gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_grid_attach (GTK_GRID (table), label, 0, 2, 1, 1);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_widget_set_margin_top (label, 4);
+    gtk_widget_set_margin_bottom (label, 4);
+    gtk_grid_attach (GTK_GRID (table), __widget_chieng_mode, 1, 2, 1, 1);
+    gtk_widget_set_hexpand (__widget_chieng_mode, TRUE);
+    gtk_widget_set_margin_start (__widget_chieng_mode, 4);
+    gtk_widget_set_margin_end (__widget_chieng_mode, 4);
+    gtk_widget_set_margin_top (__widget_chieng_mode, 4);
+    gtk_widget_set_margin_bottom (__widget_chieng_mode, 4);
 
     const gchar *show_chieng_mode_tooltip = _("Change the default Chinese/English mode on every trigger");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
-    gtk_widget_set_tooltip_text(gtk_bin_get_child(GTK_BIN(__widget_chieng_mode)), show_chieng_mode_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, GTK_COMBO(__widget_chieng_mode)->entry, show_chieng_mode_tooltip, NULL);
-#endif
+    gtk_widget_set_tooltip_text(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_chieng_mode)), show_chieng_mode_tooltip);
     g_signal_connect(
-#if GTK_CHECK_VERSION(2, 4, 0)
-                        G_OBJECT(gtk_bin_get_child(GTK_BIN(__widget_chieng_mode))),
-#else
-                        (gpointer) GTK_ENTRY(GTK_COMBO(__widget_chieng_mode)->entry),
-#endif
+                        G_OBJECT(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_chieng_mode))),
                         "changed", G_CALLBACK(on_default_editable_changed), &(__config_chieng_mode_data));
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     __widget_selKey_num = gtk_combo_box_text_new_with_entry();
-#else
-    // Setup selKey_num combo box
-    __widget_selKey_num = gtk_combo_new();
-#endif
-    gtk_widget_show(__widget_selKey_num);
 
     for (i = 0; i < (sizeof(builtin_selectkeys_num) / sizeof(builtin_selectkeys_num[0])); i++) {
-#if GTK_CHECK_VERSION(2, 4, 0)
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(__widget_selKey_num), builtin_selectkeys_num[i]);
-#else
-        selKey_num_list = g_list_append(selKey_num_list, (void *) builtin_selectkeys_num[i]);
-#endif
     }
 
-#if GTK_CHECK_VERSION(2, 4, 0)
-    gtk_editable_set_editable(GTK_EDITABLE(gtk_bin_get_child(GTK_BIN(__widget_selKey_num))), FALSE);
-#else
-    gtk_combo_set_popdown_strings(GTK_COMBO(__widget_selKey_num), selKey_num_list);
-    g_list_free(selKey_num_list);
-    gtk_combo_set_use_arrows(GTK_COMBO(__widget_selKey_num), TRUE);
-    gtk_editable_set_editable(GTK_EDITABLE(GTK_ENTRY(GTK_COMBO(__widget_selKey_num)->entry)), FALSE);
-#endif
+    gtk_editable_set_editable(GTK_EDITABLE(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_selKey_num))), FALSE);
     label = gtk_label_new(_("Number of Selection Keys :"));
-    gtk_widget_show(label);
-    gtk_misc_set_alignment(GTK_MISC(label), 1.0, 0.5);
-    gtk_misc_set_padding(GTK_MISC(label), 4, 0);
-    gtk_table_attach(GTK_TABLE(table), label, 0, 1, 3, 4,
-                     (GtkAttachOptions) (GTK_FILL), (GtkAttachOptions) (GTK_FILL), 4, 4);
-    gtk_table_attach(GTK_TABLE(table), __widget_selKey_num, 1, 2, 3, 4,
-                     (GtkAttachOptions) (GTK_FILL | GTK_EXPAND), (GtkAttachOptions) (GTK_FILL), 4, 4);
+    gtk_label_set_xalign (GTK_LABEL (label), 1.0);
+    gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_grid_attach (GTK_GRID (table), label, 0, 3, 1, 1);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_widget_set_margin_top (label, 4);
+    gtk_widget_set_margin_bottom (label, 4);
+    gtk_grid_attach (GTK_GRID (table), __widget_selKey_num, 1, 3, 1, 1);
+    gtk_widget_set_hexpand (__widget_selKey_num, TRUE);
+    gtk_widget_set_margin_start (__widget_selKey_num, 4);
+    gtk_widget_set_margin_end (__widget_selKey_num, 4);
+    gtk_widget_set_margin_top (__widget_selKey_num, 4);
+    gtk_widget_set_margin_bottom (__widget_selKey_num, 4);
 
     const gchar *show_selKey_num_tooltip = _("Change the default number of selection keys");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
-    gtk_widget_set_tooltip_text(gtk_bin_get_child(GTK_BIN(__widget_selKey_num)), show_selKey_num_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, GTK_COMBO(__widget_selKey_num)->entry, show_selKey_num_tooltip, NULL);
-#endif
+    gtk_widget_set_tooltip_text(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_selKey_num)), show_selKey_num_tooltip);
     g_signal_connect(
-#if GTK_CHECK_VERSION(2, 4, 0)
-                        G_OBJECT(gtk_bin_get_child(GTK_BIN(__widget_selKey_num))),
-#else
-                        (gpointer) GTK_ENTRY(GTK_COMBO(__widget_selKey_num)->entry),
-#endif
+                        G_OBJECT(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_selKey_num))),
                         "changed", G_CALLBACK(on_default_editable_changed), &(__config_selKey_num_data));
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     __widget_selKey_type = gtk_combo_box_text_new_with_entry();
-#else
-    // Setup selKey combo box
-    __widget_selKey_type = gtk_combo_new();
-#endif
-    gtk_widget_show(__widget_selKey_type);
 
     for (i = 0; i < (sizeof(builtin_selectkeys) / sizeof(builtin_selectkeys[0])); i++) {
-#if GTK_CHECK_VERSION(2, 4, 0)
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(__widget_selKey_type), builtin_selectkeys[i]);
-#else
-        selKey_type_list = g_list_append(selKey_type_list, (void *) builtin_selectkeys[i]);
-#endif
     }
 
-#if GTK_CHECK_VERSION(2, 4, 0)
-    gtk_editable_set_editable(GTK_EDITABLE(gtk_bin_get_child(GTK_BIN(__widget_selKey_type))), FALSE);
-#else
-    gtk_combo_set_popdown_strings(GTK_COMBO(__widget_selKey_type), selKey_type_list);
-    g_list_free(selKey_type_list);
-    gtk_combo_set_use_arrows(GTK_COMBO(__widget_selKey_type), TRUE);
-    gtk_editable_set_editable(GTK_EDITABLE(GTK_ENTRY(GTK_COMBO(__widget_selKey_type)->entry)), FALSE);
-#endif
+    gtk_editable_set_editable(GTK_EDITABLE(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_selKey_type))), FALSE);
     label = gtk_label_new(_("Customized Selection Keys:"));
-    gtk_widget_show(label);
-    gtk_misc_set_alignment(GTK_MISC(label), 1.0, 0.5);
-    gtk_misc_set_padding(GTK_MISC(label), 4, 0);
-    gtk_table_attach(GTK_TABLE(table), label, 0, 1, 4, 5,
-                     (GtkAttachOptions) (GTK_FILL), (GtkAttachOptions) (GTK_FILL), 4, 4);
-    gtk_table_attach(GTK_TABLE(table), __widget_selKey_type, 1, 2, 4, 5,
-                     (GtkAttachOptions) (GTK_FILL | GTK_EXPAND), (GtkAttachOptions) (GTK_FILL), 4, 4);
+    gtk_label_set_xalign (GTK_LABEL (label), 1.0);
+    gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_grid_attach (GTK_GRID (table), label, 0, 4, 1, 1);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_widget_set_margin_top (label, 4);
+    gtk_widget_set_margin_bottom (label, 4);
+    gtk_grid_attach (GTK_GRID (table), __widget_selKey_type, 1, 4, 1, 1);
+    gtk_widget_set_hexpand (__widget_selKey_type, TRUE);
+    gtk_widget_set_margin_start (__widget_selKey_type, 4);
+    gtk_widget_set_margin_end (__widget_selKey_type, 4);
+    gtk_widget_set_margin_top (__widget_selKey_type, 4);
+    gtk_widget_set_margin_bottom (__widget_selKey_type, 4);
 
     const gchar *show_selKey_type_tooltip = _("Change the default selection keys");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
-    gtk_widget_set_tooltip_text(gtk_bin_get_child(GTK_BIN(__widget_selKey_type)), show_selKey_type_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, GTK_COMBO(__widget_selKey_type)->entry, show_selKey_type_tooltip, NULL);
-#endif
+    gtk_widget_set_tooltip_text(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_selKey_type)), show_selKey_type_tooltip);
     g_signal_connect(
-#if GTK_CHECK_VERSION(2, 4, 0)
-                        G_OBJECT(gtk_bin_get_child(GTK_BIN(__widget_selKey_type))),
-#else
-                        (gpointer) GTK_ENTRY(GTK_COMBO(__widget_selKey_type)->entry),
-#endif
+                        G_OBJECT(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_selKey_type))),
                         "changed", G_CALLBACK(on_default_editable_changed), &(__config_selKey_type_data));
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     __widget_kb_type = gtk_combo_box_text_new_with_entry();
-#else
-    // Setup KB_TYPE combo box
-    __widget_kb_type = gtk_combo_new();
-#endif
-    gtk_widget_show(__widget_kb_type);
 
     for (i = 0; i < (int) (sizeof(builtin_keymaps) / sizeof(_builtin_keymap)); i++) {
-#if GTK_CHECK_VERSION(2, 4, 0)
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(__widget_kb_type),
                                        builtin_keymaps[i].translated_name.c_str());
-#else
-        kb_type_list = g_list_append(kb_type_list, (void *) builtin_keymaps[i].translated_name.c_str());
-#endif
     }
 
-#if GTK_CHECK_VERSION(2, 4, 0)
-    gtk_editable_set_editable(GTK_EDITABLE(gtk_bin_get_child(GTK_BIN(__widget_kb_type))), FALSE);
-#else
-    gtk_combo_set_popdown_strings(GTK_COMBO(__widget_kb_type), kb_type_list);
-    g_list_free(kb_type_list);
-    gtk_combo_set_use_arrows(GTK_COMBO(__widget_kb_type), TRUE);
-    gtk_editable_set_editable(GTK_EDITABLE(GTK_ENTRY(GTK_COMBO(__widget_kb_type)->entry)), FALSE);
-#endif
+    gtk_editable_set_editable(GTK_EDITABLE(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_kb_type))), FALSE);
 
     label = gtk_label_new(_("Use keyboard type:"));
-    gtk_widget_show(label);
-    gtk_misc_set_alignment(GTK_MISC(label), 1.0, 0.5);
-    gtk_misc_set_padding(GTK_MISC(label), 4, 0);
-    gtk_table_attach(GTK_TABLE(table), label, 0, 1, 5, 6,
-                     (GtkAttachOptions) (GTK_FILL), (GtkAttachOptions) (GTK_FILL), 4, 4);
-    gtk_table_attach(GTK_TABLE(table), __widget_kb_type, 1, 2, 5, 6,
-                     (GtkAttachOptions) (GTK_FILL | GTK_EXPAND), (GtkAttachOptions) (GTK_FILL), 4, 4);
+    gtk_label_set_xalign (GTK_LABEL (label), 1.0);
+    gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_grid_attach (GTK_GRID (table), label, 0, 5, 1, 1);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_widget_set_margin_top (label, 4);
+    gtk_widget_set_margin_bottom (label, 4);
+    gtk_grid_attach (GTK_GRID (table), __widget_kb_type, 1, 5, 1, 1);
+    gtk_widget_set_hexpand (__widget_kb_type, TRUE);
+    gtk_widget_set_margin_start (__widget_kb_type, 4);
+    gtk_widget_set_margin_end (__widget_kb_type, 4);
+    gtk_widget_set_margin_top (__widget_kb_type, 4);
+    gtk_widget_set_margin_bottom (__widget_kb_type, 4);
 
     const gchar *show_kb_type_tooltip = _("Change the default keyboard layout type");
 
-#ifndef SCIM_TABLES_USE_GTK_TOOLTIPS
-    gtk_widget_set_tooltip_text(gtk_bin_get_child(GTK_BIN(__widget_kb_type)), show_kb_type_tooltip);
-#else
-    gtk_tooltips_set_tip(__widget_tooltips, GTK_COMBO(__widget_kb_type)->entry, show_kb_type_tooltip, NULL);
-#endif
+    gtk_widget_set_tooltip_text(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_kb_type)), show_kb_type_tooltip);
     g_signal_connect(
-#if GTK_CHECK_VERSION(2, 4, 0)
-                        G_OBJECT(gtk_bin_get_child(GTK_BIN(__widget_kb_type))),
-#else
-                        (gpointer) GTK_ENTRY(GTK_COMBO(__widget_kb_type)->entry),
-#endif
+                        G_OBJECT(gtk_combo_box_get_child(GTK_COMBO_BOX(__widget_kb_type))),
                         "changed", G_CALLBACK(on_default_editable_changed), &(__config_kb_type_data_translated));
 
     return table;
@@ -753,21 +643,18 @@ static GtkWidget *create_color_button_page()
     GtkWidget *hbox;
     GtkWidget *table;
     char color_button_name_string[64] = { 0 };
-    table = gtk_table_new(4, 5, FALSE);
-    gtk_widget_show(table);
+    table = gtk_grid_new ();
 
     for (int i = 0; i < SCIM_CONFIG_IMENGINE_CHEWING_PREEDIT_BGCOLOR_NUM; i++) {
-#ifdef SCIM_TABLES_USE_GTK_BOX
-        hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-#else
-        hbox = gtk_hbox_new(FALSE, 0);
-#endif
-        gtk_widget_show(hbox);
+        hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
         sprintf(color_button_name_string, SCIM_CONFIG_IMENGINE_CHEWING_PREEDIT_BGCOLOR_ "_%d", i + 1);
         widget = create_color_button(color_button_name_string);
-        gtk_box_pack_start(GTK_BOX(hbox), widget, FALSE, FALSE, 0);
-        gtk_table_attach(GTK_TABLE(table), hbox, 4, 5, i, i + 1,
-                         (GtkAttachOptions) (GTK_FILL), (GtkAttachOptions) (GTK_FILL), 5, 5);
+        gtk_box_append (GTK_BOX (hbox), widget);
+        gtk_grid_attach (GTK_GRID (table), hbox, 4, i, 1, 1);
+        gtk_widget_set_margin_start (hbox, 5);
+        gtk_widget_set_margin_end (hbox, 5);
+        gtk_widget_set_margin_top (hbox, 5);
+        gtk_widget_set_margin_bottom (hbox, 5);
     }
 
     return table;
@@ -782,29 +669,22 @@ static GtkWidget *create_setup_window()
         GtkWidget *label;
         GtkWidget *page;
 
-#ifdef SCIM_TABLES_USE_GTK_TOOLTIPS
-        __widget_tooltips = gtk_tooltips_new();
-#endif
 
         // Create the Notebook.
         notebook = gtk_notebook_new();
-        gtk_widget_show(notebook);
 
         // Create the first page.
         page = create_options_page();
-        gtk_container_add(GTK_CONTAINER(notebook), page);
 
         // Create the label for this note page.
         label = gtk_label_new(_("Options"));
-        gtk_widget_show(label);
-        gtk_notebook_set_tab_label(GTK_NOTEBOOK(notebook), gtk_notebook_get_nth_page(GTK_NOTEBOOK(notebook), 0), label);
+        gtk_notebook_append_page(GTK_NOTEBOOK(notebook), page, label);
 
         // Create the second page.
         page = create_keyboard_page();
 
         // Create the label for this note page.
         label = gtk_label_new(_("Keyboard"));
-        gtk_widget_show(label);
         gtk_notebook_append_page(GTK_NOTEBOOK(notebook), page, label);
 
         // Create the third page.
@@ -812,7 +692,6 @@ static GtkWidget *create_setup_window()
 
         // Create the label for this note page.
         label = gtk_label_new(_("Decorative Color"));
-        gtk_widget_show(label);
         gtk_notebook_append_page(GTK_NOTEBOOK(notebook), page, label);
 
         window = notebook;
@@ -826,30 +705,33 @@ static GtkWidget *create_setup_window()
 void setup_widget_value()
 {
     if (__widget_add_phrase_forward) {
-        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(__widget_add_phrase_forward), __config_add_phrase_forward);
+        gtk_check_button_set_active (GTK_CHECK_BUTTON (__widget_add_phrase_forward), __config_add_phrase_forward);
     }
 
     if (__widget_phrase_choice_rearward) {
-        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(__widget_phrase_choice_rearward),
+        gtk_check_button_set_active (GTK_CHECK_BUTTON (__widget_phrase_choice_rearward),
                                      __config_phrase_choice_rearward);
     }
 
     if (__widget_auto_shift_cursor) {
-        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(__widget_auto_shift_cursor), __config_auto_shift_cursor);
+        gtk_check_button_set_active (GTK_CHECK_BUTTON (__widget_auto_shift_cursor), __config_auto_shift_cursor);
     }
 
     if (__widget_space_as_selection) {
-        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(__widget_space_as_selection), __config_space_as_selection);
+        gtk_check_button_set_active (GTK_CHECK_BUTTON (__widget_space_as_selection), __config_space_as_selection);
     }
 
     if (__widget_esc_clean_all_buffer) {
-        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(__widget_esc_clean_all_buffer), __config_esc_clean_all_buffer);
+        gtk_check_button_set_active (GTK_CHECK_BUTTON (__widget_esc_clean_all_buffer), __config_esc_clean_all_buffer);
     }
 
 
     for (int i = 0; __config_keyboards[i].key; ++i) {
         if (__config_keyboards[i].entry) {
-            gtk_entry_set_text(GTK_ENTRY(__config_keyboards[i].entry), __config_keyboards[i].data.c_str());
+            // GTK 4 emits "changed" mid-update and the handler rewrites
+            // the source string, so pass a copy.
+            const String text = __config_keyboards[i].data;
+            gtk_editable_set_text (GTK_EDITABLE (__config_keyboards[i].entry), text.c_str());
         }
     }
 
@@ -871,13 +753,7 @@ void setup_widget_value()
     if (index_keymap < 0)
         index_keymap = 0;
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     gtk_combo_box_set_active(GTK_COMBO_BOX(__widget_kb_type), index_keymap);
-#else
-    gtk_entry_set_text(GTK_ENTRY(GTK_COMBO(__widget_kb_type)->entry),
-                       builtin_keymaps[index_keymap].translated_name.c_str()
-        );
-#endif
 
     /* selKey */
     int index_selectkeys = sizeof(builtin_selectkeys) / sizeof(builtin_selectkeys[0]) - 1;
@@ -890,12 +766,7 @@ void setup_widget_value()
     if (index_selectkeys < 0)
         index_selectkeys = 0;
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     gtk_combo_box_set_active(GTK_COMBO_BOX(__widget_selKey_type), index_selectkeys);
-#else
-    gtk_entry_set_text(GTK_ENTRY(GTK_COMBO(__widget_selKey_type)->entry), builtin_selectkeys[index_selectkeys]
-        );
-#endif
 
     /* selKey_num */
     int index_selectkeys_num = sizeof(builtin_selectkeys_num) / sizeof(builtin_selectkeys_num[0]) - 1;
@@ -908,12 +779,7 @@ void setup_widget_value()
     if (index_selectkeys_num < 0)
         index_selectkeys_num = 0;
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     gtk_combo_box_set_active(GTK_COMBO_BOX(__widget_selKey_num), index_selectkeys_num);
-#else
-    gtk_entry_set_text(GTK_ENTRY(GTK_COMBO(__widget_selKey_num)->entry), builtin_selectkeys_num[index_selectkeys_num]
-        );
-#endif
 
     /* chieng_mode */
     int index_chieng_mode = sizeof(builtin_chieng_mode) / sizeof(builtin_chieng_mode[0]) - 1;
@@ -926,12 +792,7 @@ void setup_widget_value()
     if (index_chieng_mode < 0)
         index_chieng_mode = 0;
 
-#if GTK_CHECK_VERSION(2, 4, 0)
     gtk_combo_box_set_active(GTK_COMBO_BOX(__widget_chieng_mode), index_chieng_mode);
-#else
-    gtk_entry_set_text(GTK_ENTRY(GTK_COMBO(__widget_chieng_mode)->entry),
-                       builtin_chieng_mode[index_chieng_mode].translated_name);
-#endif
 }
 
 void load_config(const ConfigPointer & config)
@@ -1076,19 +937,36 @@ static void on_default_editable_changed(GtkEditable * editable, gpointer user_da
     String *str = static_cast < String * >(user_data);
 
     if (str) {
-        *str = String(gtk_entry_get_text(GTK_ENTRY(editable)));
+        *str = String(gtk_editable_get_text (GTK_EDITABLE (editable)));
         __have_changed = true;
     }
 }
 
-static void on_default_toggle_button_toggled(GtkToggleButton * togglebutton, gpointer user_data)
+static void on_default_toggle_button_toggled(GtkCheckButton * togglebutton, gpointer user_data)
 {
     bool *toggle = static_cast < bool * >(user_data);
 
     if (toggle) {
-        *toggle = gtk_toggle_button_get_active(togglebutton);
+        *toggle = gtk_check_button_get_active (togglebutton);
         __have_changed = true;
     }
+}
+
+static void on_key_selection_dialog_response(ScimKeySelectionDialog * dialog, gint response, gpointer user_data)
+{
+    KeyboardConfigData *data = static_cast < KeyboardConfigData * >(user_data);
+
+    if (data && response == SCIM_KEY_SELECTION_RESPONSE_OK) {
+        const gchar *keys = scim_key_selection_dialog_get_keys(dialog);
+
+        if (!keys)
+            keys = "";
+
+        if (strcmp(keys, gtk_editable_get_text (GTK_EDITABLE (data->entry))) != 0)
+            gtk_editable_set_text (GTK_EDITABLE (data->entry), keys);
+    }
+
+    gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 static void on_default_key_selection_clicked(GtkButton * button, gpointer user_data)
@@ -1097,24 +975,18 @@ static void on_default_key_selection_clicked(GtkButton * button, gpointer user_d
 
     if (data) {
         GtkWidget *dialog = scim_key_selection_dialog_new(_(data->title));
-        gint result;
+        GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(button));
 
         scim_key_selection_dialog_set_keys(SCIM_KEY_SELECTION_DIALOG(dialog),
-                                           gtk_entry_get_text(GTK_ENTRY(data->entry)));
+                                           gtk_editable_get_text (GTK_EDITABLE (data->entry)));
 
-        result = gtk_dialog_run(GTK_DIALOG(dialog));
+        if (root && GTK_IS_WINDOW(root))
+            gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(root));
+        gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
 
-        if (result == GTK_RESPONSE_OK) {
-            const gchar *keys = scim_key_selection_dialog_get_keys(SCIM_KEY_SELECTION_DIALOG(dialog));
-
-            if (!keys)
-                keys = "";
-
-            if (strcmp(keys, gtk_entry_get_text(GTK_ENTRY(data->entry))) != 0)
-                gtk_entry_set_text(GTK_ENTRY(data->entry), keys);
-        }
-
-        gtk_widget_destroy(dialog);
+        g_signal_connect(dialog, "response",
+                         G_CALLBACK(on_key_selection_dialog_response), data);
+        gtk_window_present(GTK_WINDOW(dialog));
     }
 }
 
@@ -1140,34 +1012,31 @@ static GtkWidget *create_color_button(const char *config_key)
     if (!entry)
         return NULL;
 
-#ifdef SCIM_TABLES_USE_GTK_BOX
-    GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-#else
-    GtkWidget *hbox = gtk_hbox_new(FALSE, 0);
-#endif
-    gtk_container_set_border_width(GTK_CONTAINER(hbox), 4);
-    gtk_widget_show(hbox);
+    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start (hbox, 4);
+    gtk_widget_set_margin_end (hbox, 4);
+    gtk_widget_set_margin_top (hbox, 4);
+    gtk_widget_set_margin_bottom (hbox, 4);
 
     GtkWidget *label = NULL;
 
     if (entry->label) {
         label = gtk_label_new_with_mnemonic(_(entry->label));
-        gtk_box_pack_start(GTK_BOX(hbox), label, FALSE, FALSE, 2);
-        gtk_widget_show(label);
+        gtk_box_append (GTK_BOX (hbox), label);
+        gtk_widget_set_margin_start (label, 2);
+        gtk_widget_set_margin_end (label, 2);
     }
 
     entry->widget = scim_color_button_new();
     gtk_widget_set_size_request(GTK_WIDGET(entry->widget), 32, 24);
     g_signal_connect(G_OBJECT(entry->widget), "color-changed", G_CALLBACK(on_color_button_changed), entry);
-    gtk_box_pack_start(GTK_BOX(hbox), GTK_WIDGET(entry->widget), FALSE, FALSE, 2);
-    gtk_widget_show(GTK_WIDGET(entry->widget));
+    gtk_box_append (GTK_BOX (hbox), GTK_WIDGET(entry->widget));
+    gtk_widget_set_margin_start (GTK_WIDGET(entry->widget), 2);
+    gtk_widget_set_margin_end (GTK_WIDGET(entry->widget), 2);
 
     if (label) {
         gtk_label_set_mnemonic_widget(GTK_LABEL(label), GTK_WIDGET(entry->widget));
 
-#if 0                           /* XXX: not functioned. */
-        gtk_tooltips_set_tip(__widget_tooltips, GTK_WIDGET(label), _(entry->title), NULL);
-#endif
     }
 
     return hbox;
